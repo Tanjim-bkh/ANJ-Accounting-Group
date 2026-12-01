@@ -251,7 +251,41 @@ function forms() {
     form.noValidate = true;
     const status = form.querySelector('[data-form-status]');
     if (status && !status.hasAttribute('role') && !status.hasAttribute('aria-live')) status.setAttribute('role', 'status');
-    const say = text => { if (status) status.textContent = text || ''; };
+    // tone: '' (plain), 'error' (a boxed warning); the status line is the only place the outcome is written
+    const say = (text, tone = '') => { if (status) { status.textContent = text || ''; status.dataset.tone = text ? tone : ''; } };
+    /* sent: the fields give way to a thank-you panel (tick, the sender's first name, data-sent), focused so a
+       screen reader reads it and scrolled into view; "Send another request" brings the empty form back */
+    const done = name => {
+      let panel = form.querySelector('.form__done');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.className = 'form__done';
+        panel.innerHTML = '<svg class="form__done-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>'
+          + '<h3 class="form__done-title" tabindex="-1"></h3><p class="form__done-text"></p>'
+          + '<button class="btn btn--secondary form__done-again" type="button">Send another request</button>';
+        panel.querySelector('.form__done-again').addEventListener('click', () => {
+          delete form.dataset.state;
+          (fields.find(el => !el.closest('.form__hp')) || form).focus();
+        });
+        form.prepend(panel);
+      }
+      const first = (name || '').trim().split(/\s+/)[0];
+      panel.querySelector('.form__done-title').textContent = first ? `Thanks, ${first}.` : 'Thank you.';
+      panel.querySelector('.form__done-text').textContent = form.dataset.sent || 'Sent.';
+      say('');
+      form.dataset.state = 'sent';
+      const title = panel.querySelector('.form__done-title');
+      title.focus({ preventScroll: true });
+      const top = form.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * 0.6) form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    // back from send-quote.php without JavaScript (?quote=sent|failed): show the same outcome, then tidy the address
+    const back = new URLSearchParams(location.search).get('quote');
+    if (back === 'sent' || back === 'failed') {
+      if (back === 'sent') done(''); else say(form.dataset.failed || 'Not sent.', 'error');
+      const url = new URL(location.href); url.searchParams.delete('quote');
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    }
     const fields = [...form.elements].filter(el => el.matches('input, select, textarea') && !/^(hidden|submit|button|reset|image)$/.test(el.type));
     const errOf = el => {
       const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
@@ -288,7 +322,8 @@ function forms() {
       }
       say('');
       const endpoint = (form.dataset.endpoint || '').trim();
-      if (!/^https?:\/\//.test(endpoint) && !endpoint.startsWith('/')) return;
+      // any address but a mailto: stand-in is sent by fetch: a full URL, a /path, or a file beside the page (send-quote.php)
+      if (!endpoint || /^mailto:/i.test(endpoint)) return;
       e.preventDefault();
       const button = form.querySelector('[type="submit"]');
       const wait = setTimeout(() => say(form.dataset.sending || 'Sending'), 300);
@@ -296,9 +331,10 @@ function forms() {
       try {
         const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(String(res.status));
-        clearTimeout(wait); form.reset(); say(form.dataset.sent || 'Sent.');
+        const name = form.elements.namedItem('name')?.value || '';
+        clearTimeout(wait); form.reset(); done(name);
       } catch {
-        clearTimeout(wait); say(form.dataset.failed || 'Not sent: the connection failed. Your words are still here; try again.');
+        clearTimeout(wait); say(form.dataset.failed || 'Not sent: the connection failed. Your words are still here; try again.', 'error');
       } finally {
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       }

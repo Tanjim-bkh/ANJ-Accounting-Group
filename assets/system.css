@@ -1255,6 +1255,24 @@ main > .photo-band--hero:first-child > .photo-band__text { padding-top: calc(var
 /* the status line under the button (role="status"): sending, sent or not sent, in words */
 .form__status { grid-column: 1 / -1; min-height: 1.5em; font-size: var(--t-small); color: var(--ink); }
 .form__status:empty { min-height: 0; }
+/* not sent: the line becomes a boxed warning in the error colour, with words, never colour alone */
+.form__status[data-tone="error"] { padding: var(--s-3) var(--s-4); border: 2px solid var(--error); border-radius: var(--r-sm);
+  font-weight: 500; color: var(--error); background: color-mix(in oklab, var(--error) 6%, var(--bg)); }
+/* sent: every field gives way to one thank-you panel (system.js adds .form__done and form[data-state="sent"]) */
+.form__done { display: none; }
+.form[data-state="sent"] > :not(.form__done) { display: none; }
+.form[data-state="sent"] > .form__done {
+  display: grid; grid-column: 1 / -1; justify-items: start; gap: var(--s-3);
+  padding-block: var(--s-6);
+  animation: form-done-in 420ms var(--ease) both;
+}
+.form__done-icon { width: 44px; height: 44px; fill: var(--accent); stroke: var(--accent-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.form__done-icon circle { stroke: none; }
+.form__done-title { margin: 0; font: 600 var(--t-h3)/1.2 var(--font-display); color: var(--ink); outline: none; }
+.form__done-text { margin: 0; max-width: 46ch; color: var(--ink); }
+.form .form__done-again.btn--secondary { margin-top: var(--s-2); padding-inline: 0; }   /* the link-style button lines up with the words above it */
+@keyframes form-done-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .form[data-state="sent"] > .form__done { animation: none; } }
 
 /* sections part by a change of ground or by space only: no rule between them (.section--rule is plain) */
 

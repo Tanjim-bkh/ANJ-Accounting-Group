@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f7f4ee">
-<!-- <link rel="canonical" href="https://anjaccountinggroup.com.au/"> : switch on when the new site goes live on the domain -->
+<link rel="canonical" href="https://anjaccountinggroup.com.au/">
 <meta name="site-kind" content="other">
 <meta name="page-type" content="service">
 <!-- fonts hosted with the site and preloaded, so the headline is drawn in Source Serif from the first paint
@@ -69,6 +69,7 @@
   .side__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .quote__form { background: var(--g-alt, var(--surface)); border-radius: var(--r-lg); padding: var(--s-7); }
   .footer__col a[href^="mailto:"], .footer__col a[href^="tel:"] { overflow-wrap: anywhere; }
+.form__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .group-label { margin: var(--s-6) 0 var(--s-3); font-weight: 500; }
   .svc-cols .group-label { margin-top: 0; }
   /* the hero h1: "Trusted Accounting" is always the first line, whole; its size keeps that line inside the box
@@ -390,7 +391,9 @@
         <div class="side__photo"><img src="assets/img/photo-f95306325.jpg" srcset="assets/img/photo-f95306325-500.jpg 500w, assets/img/photo-f95306325-960.jpg 960w, assets/img/photo-f95306325.jpg 1280w" sizes="(max-width: 1023px) 130vw, 40vw" width="1280" height="853" alt="A laptop, a cup of black coffee, two pencils and a note pad on a pale wooden desk, from above" loading="lazy" decoding="async" data-source="stand-in" data-subject="desk"></div>
       </div>
       <div class="span-6 start-7 quote__form">
-        <form class="form" action="mailto:accounts@anjaccountinggroup.com.au" method="post" enctype="text/plain" data-endpoint="" data-sent="Your quote request is in. We reply within one business day." novalidate>
+        <form class="form" action="send-quote.php" method="post" data-endpoint="send-quote.php" data-sent="Your quote request is in. We reply within one business day." data-failed="Not sent: something went wrong. Your words are still here; try again, or email accounts@anjaccountinggroup.com.au." novalidate>
+          <!-- honeypot: hidden from people and screen readers; a bot that fills it is quietly ignored by send-quote.php -->
+          <div class="form__hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="field"><label for="f-name">Name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
             <p class="field__error" id="f-name-err" hidden>Write your name.</p></div>
